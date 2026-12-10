@@ -8,6 +8,7 @@ packages.
 | Package | Description |
 | --- | --- |
 | `crpropa` | Framework for simulations of cosmic ray propagation. |
+| `funfolding` | Spectral unfolding with likelihood-based solvers and decision-tree binning. |
 | `jammy-flows` | Python library for normalizing flow PDFs on manifolds. |
 | `prometheus` | Python package for simulating neutrino telescopes. |
 | `proposal` | C++ and Python library for propagating leptons and gamma rays through matter. |

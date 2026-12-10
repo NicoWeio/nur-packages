@@ -1,0 +1,32 @@
+diff --git a/funfolding/solution/likelihood.py b/funfolding/solution/likelihood.py
+index f4e4179..f6066e7 100644
+--- a/funfolding/solution/likelihood.py
++++ b/funfolding/solution/likelihood.py
+@@ -179,5 +179,12 @@ class StandardLLH(LLH):
+     def create_pymc_model(self, x0=None):
++        try:
++            import pymc3 as pm
++            import theano
++        except ModuleNotFoundError as exc:
++            if exc.name not in ("pymc3", "theano"):
++                raise
++            raise ImportError(
++                "create_pymc_model requires the optional PyMC3 and Theano backend."
++            ) from exc
+         super(StandardLLH, self).evaluate_llh()
+-        import pymc3 as pm
+-        import theano
+         model = pm.Model()
+diff --git a/setup.py b/setup.py
+index bde825b..b9cba6c 100644
+--- a/setup.py
++++ b/setup.py
+@@ -44,3 +44,3 @@ setup(
+     ],
+-    python_requires=">= 3.9, <3.12a0",
++    python_requires=">=3.9",
+     keywords='unfolding',
+@@ -52,3 +52,2 @@ setup(
+         'numpy',
+-        'pymc3',
+         'scikit-learn>=0.19.0',
