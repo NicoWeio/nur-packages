@@ -13,6 +13,7 @@ in
     python = pkgs.python312;
     numpy = pkgs.python312Packages.numpy;
   };
+  funfolding = pkgs.python3Packages.callPackage ./funfolding { };
   jammy-flows = pythonPackages.callPackage ./jammy-flows { inherit mhealpy; };
   prometheus = pkgs.callPackage ./prometheus {
     python = pkgs.python3;
