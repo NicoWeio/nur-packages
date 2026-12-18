@@ -25,6 +25,9 @@ stdenvNoCC.mkDerivation {
     sha256 = "1cnpp05ji25lmqc254y6s55mf9caj3hhcp59kms47ky3b6lfacgm";
   };
 
+  # Backport https://github.com/rebane2001/matterport-dl/pull/215
+  patches = [ ./showcase-26.patch ];
+
   nativeBuildInputs = [ makeWrapper ];
 
   installPhase = ''
