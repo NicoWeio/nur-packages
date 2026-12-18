@@ -2,6 +2,7 @@
   lib,
   stdenvNoCC,
   fetchFromGitHub,
+  fetchpatch,
   makeWrapper,
   python3,
 }:
@@ -26,7 +27,14 @@ stdenvNoCC.mkDerivation {
   };
 
   # Backport https://github.com/rebane2001/matterport-dl/pull/215
-  patches = [ ./showcase-26.patch ];
+  patches = [
+    (fetchpatch {
+      name = "matterport-dl-showcase-26.patch";
+      url = "https://github.com/rebane2001/matterport-dl/compare/4ec8c4bffbf0864c0879f81fec4d1f1fd3ec38c9...de5970e4d3cd30de4a4379d1778352e30b431920.diff";
+      includes = [ "matterport-dl.py" ];
+      hash = "sha256-aH+FkOG/J0X5tDpaBfVGkkpcc2wPPHrFWYEpInjeAac=";
+    })
+  ];
 
   nativeBuildInputs = [ makeWrapper ];
 
