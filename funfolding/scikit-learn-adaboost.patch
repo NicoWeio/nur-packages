@@ -1,0 +1,56 @@
+diff --git a/funfolding/binning/tree_sklearn_based.py b/funfolding/binning/tree_sklearn_based.py
+index de830c1..78b45f0 100644
+--- a/funfolding/binning/tree_sklearn_based.py
++++ b/funfolding/binning/tree_sklearn_based.py
+@@ -225,3 +225,3 @@ class TreeBinningSklearn(Binning):
+          For regression ``linear``, ``square`` and ``exponential`` can be used.
+-        For classification ``SAMME``, ``SAMME.R`` are valid. For further
++        For classification ``SAMME`` is supported. For further
+         explanations check the AdaBoost documentation in sklearn.
+@@ -307,6 +307,6 @@ class TreeBinningSklearn(Binning):
+                 self.boosted = AdaBoostRegressor(
+-                    base_estimator=self.tree,
++                    estimator=self.tree,
+                     n_estimators=n_estimators,
+                     learning_rate=learning_rate,
+-                    algorithm=boosted,
++                    loss=boosted,
+                     random_state=random_state)
+@@ -331,15 +331,16 @@ class TreeBinningSklearn(Binning):
+             )
+-            if boosted in ['SAMME', 'SAMME.R']:
++            if boosted == 'SAMME':
+                 self.boosted = AdaBoostClassifier(
+-                    base_estimator=self.tree,
++                    estimator=self.tree,
+                     n_estimators=n_estimators,
+                     learning_rate=learning_rate,
+-                    algorithm=boosted,
+                     random_state=random_state,
+                 )
+-            elif boosted is not None:
++            elif boosted == 'SAMME.R':
+                 raise ValueError(
+-                    '\'boosted\' should be None for no boosting '
+-                    'or either \'SAMME\' or \'SAMME.R\' for a '
+-                    'boosted classification.')
++                    "SAMME.R was removed from scikit-learn. "
++                    "Use SAMME explicitly to select discrete boosting."
++                )
++            elif boosted is not None:
++                raise ValueError("'boosted' should be None or 'SAMME' for classification.")
+             else:
+diff --git a/tests/test_treebinning.py b/tests/test_treebinning.py
+index 97bdaf1..3900893 100644
+--- a/tests/test_treebinning.py
++++ b/tests/test_treebinning.py
+@@ -7,3 +7,3 @@ def test_treebinning():
+     n_samples = 1000
+-    X, y = make_regression(n_samples=n_samples)
++    X, y = make_regression(n_samples=n_samples, random_state=1337)
+     y_binned = np.digitize(y, np.linspace(-400, 400, 20))
+@@ -75,3 +75,3 @@ def test_treebinning():
+         max_leaf_nodes=10,
+-        boosted='SAMME.R',
++        boosted='SAMME',
+         n_estimators=5,
