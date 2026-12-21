@@ -1,6 +1,7 @@
 { lib
 , stdenvNoCC
-, fetchurl
+, fetchFromGitHub
+, gradle_9
 , makeWrapper
 , jre_headless
 , networkmanager
@@ -10,19 +11,30 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "captive-portal-auto-login";
   version = "301-2abe06b-20261018";
 
-  src = fetchurl {
-    url = "https://github.com/binarynoise/CaptivePortalAutoLogin/releases/download/${finalAttrs.version}/linux-shadow.jar";
-    hash = "sha256-rpVZajp1UrhH8BWzWznLJh+kGutG+BMF7j2uh+My+44=";
+  src = fetchFromGitHub {
+    owner = "binarynoise";
+    repo = "CaptivePortalAutoLogin";
+    tag = finalAttrs.version;
+    hash = "sha256-wqlDs8BncqSJQ86tgXYvwEf0M0V2DbAVHHsdt9oPIr0=";
   };
 
-  nativeBuildInputs = [ makeWrapper ];
+  patches = [ ./skip-android.patch ];
 
-  dontUnpack = true;
-  dontBuild = true;
+  nativeBuildInputs = [ gradle_9 makeWrapper ];
+  mitmCache = gradle_9.fetchDeps {
+    attrPath = "captivePortalAutoLogin";
+    pkg = finalAttrs.finalPackage;
+    data = ./gradle-deps.json;
+  };
+  gradleBuildTask = ":linux:shadowJar";
+  gradleUpdateTask = finalAttrs.gradleBuildTask;
+  gradleFlags = [ "--configure-on-demand" "-PskipAndroid=true" ];
+  dontUseGradleCheck = true;
 
   installPhase = ''
     runHook preInstall
-    install -Dm444 "$src" "$out/share/java/captive-portal-auto-login.jar"
+    install -Dm444 linux/build/libs/linux-shadow.jar \
+      "$out/share/java/captive-portal-auto-login.jar"
     makeWrapper ${jre_headless}/bin/java "$out/bin/captive-portal-auto-login" \
       --prefix PATH : ${lib.makeBinPath [ networkmanager ]} \
       --add-flags "-jar $out/share/java/captive-portal-auto-login.jar"
@@ -36,11 +48,13 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     runHook postInstallCheck
   '';
 
+  passthru.updateDeps = finalAttrs.mitmCache.updateScript;
+
   meta = {
     description = "Automatically solve supported captive portals";
     homepage = "https://github.com/binarynoise/CaptivePortalAutoLogin";
     license = lib.licenses.unfree;
-    sourceProvenance = [ lib.sourceTypes.binaryBytecode ];
+    sourceProvenance = with lib.sourceTypes; [ fromSource binaryBytecode ];
     platforms = lib.platforms.linux;
     mainProgram = "captive-portal-auto-login";
   };
