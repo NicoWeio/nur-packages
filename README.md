@@ -7,6 +7,7 @@ packages.
 
 | Package | Description |
 | --- | --- |
+| `captivePortalAutoLogin` | Linux CLI that detects and solves supported captive portals. |
 | `crpropa` | Framework for simulations of cosmic ray propagation. |
 | `jammy-flows` | Python library for normalizing flow PDFs on manifolds. |
 | `matterport-dl` | Download and serve Matterport tours offline. |
@@ -34,7 +35,7 @@ environment.systemPackages = [
 ];
 ```
 
-`rainlendar2` is unfree, so the Nixpkgs configuration must allow unfree
+`rainlendar2` and `captivePortalAutoLogin` are unfree, so the Nixpkgs configuration must allow unfree
 packages:
 
 ```nix
@@ -46,6 +47,23 @@ To run Rainlendar directly without installing it:
 ```sh
 nix run github:NicoWeio/nur-packages#rainlendar2
 ```
+
+### Captive Portal Auto Login
+
+Run a one-shot captive portal check:
+
+```sh
+nix run github:NicoWeio/nur-packages#captivePortalAutoLogin -- --oneshot
+```
+
+Omit `--oneshot` for continuous monitoring. NetworkManager connectivity
+checking must be enabled. Nix supplies the Java runtime and `nmcli` via the
+package wrapper; no global Java installation is required.
+
+This package uses the upstream release's hash-pinned `linux-shadow.jar`,
+not a Gradle source build. Upstream currently has no explicit license, so
+it is marked unfree rather than unfreeRedistributable. Do not redistribute
+the build output through a public binary cache without permission.
 
 ## Development
 
